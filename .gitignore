@@ -1,0 +1,13 @@
+.vscode/
+.idea/
+
+*.log
+.DS_Store
+Thumbs.db
+
+vendor/
+
+config/db_config.php
+
+public/uploads/*
+!.gitkeep
