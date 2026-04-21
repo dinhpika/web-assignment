@@ -1,10 +1,34 @@
 <?php
-// app/models/UserModel.php
 class UserModel {
     private $db;
 
     public function __construct($pdo_connection) {
-        $this->db = $pdo_connection; // Biến $pdo_connection được khởi tạo từ app/core/Database.php
+        $this->db = $pdo_connection;
+    }
+
+    public function getUserById($id) {
+        $stmt = $this->db->prepare("SELECT * FROM users WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function updateUserInfo($id, $fullname, $email, $avatar = null, $password = null) {
+        $sql = "UPDATE users SET fullname = :fullname, email = :email";
+        $params = [':fullname' => $fullname, ':email' => $email, ':id' => $id];
+
+        if ($avatar) {
+            $sql .= ", avatar = :avatar";
+            $params[':avatar'] = $avatar;
+        }
+
+        if (!empty($password)) {
+            $sql .= ", password = :password";
+            $params[':password'] = password_hash($password, PASSWORD_BCRYPT);
+        }
+
+        $sql .= " WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($params);
     }
 
     public function findByEmail($email) {
@@ -12,18 +36,4 @@ class UserModel {
         $stmt->execute(['email' => $email]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-
-    public function createUser($fullname, $email, $password, $role = 0) {
-        // Hash password trước khi lưu vào DB (Server-side constraint)
-        $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-        
-        $stmt = $this->db->prepare("INSERT INTO users (fullname, email, password, role) VALUES (:fullname, :email, :password, :role)");
-        return $stmt->execute([
-            'fullname' => $fullname,
-            'email' => $email,
-            'password' => $hashed_password,
-            'role' => $role
-        ]);
-    }
 }
-?>
